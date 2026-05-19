@@ -1,0 +1,101 @@
+c:\Users\thiru\OneDrive\Desktop\python\pj#import pybullet as p
+##import pybullet_data
+#import time
+
+# Connect to GUI (opens 3D window)
+#p.connect(p.GUI)
+#p.setAdditionalSearchPath(pybullet_data.getDataPath())
+#p.setGravity(0, 0, -9.81)
+
+# Load ground and ball
+#p.loadURDF("plane.urdf")
+#ball = p.loadURDF("sphere2.urdf", [0, 0, 5])
+
+#print("Simulation running... close window to stop")
+
+# Run simulation
+#for i in range(10000):
+    #p.stepSimulation()
+    #time.sleep(1/60)
+
+#p.disconnect()
+
+import pybullet as p
+import pybullet_data
+import time
+
+# Setup
+p.connect(p.GUI)
+p.setAdditionalSearchPath(pybullet_data.getDataPath())
+p.setGravity(0, 0, -9.81)
+
+# Set camera view
+p.resetDebugVisualizerCamera(
+    cameraDistance=10,
+    cameraYaw=45,
+    cameraPitch=-30,
+    cameraTargetPosition=[0, 0, 0]
+)
+
+# Load ground
+p.loadURDF("plane.urdf")
+
+# Stack 5 boxes on top of each other
+box_ids = []
+for i in range(5):
+    box = p.createCollisionShape(p.GEOM_BOX, halfExtents=[0.5, 0.5, 0.5])
+    visual = p.createVisualShape(p.GEOM_BOX, halfExtents=[0.5, 0.5, 0.5],
+                                  rgbaColor=[i*0.2, 0.5, 1.0 - i*0.1, 1])
+    body = p.createMultiBody(baseMass=1,
+                              baseCollisionShapeIndex=box,
+                              baseVisualShapeIndex=visual,
+                              basePosition=[0, 0, 1 + i * 1.1])
+    box_ids.append(body)
+
+print("Watch the stack of boxes!")
+print("Try pressing keys:")
+print("  W/S = zoom in/out")
+print("  Left click + drag = rotate")
+
+# Run simulation
+for i in range(5000):
+    p.stepSimulation()
+    time.sleep(1/60)
+
+    # After 3 seconds, shoot a ball at the stack!
+    if i == 180:
+        print("Shooting ball at the stack!")
+        ball = p.createCollisionShape(p.GEOM_SPHERE, radius=0.5)
+        visual_ball = p.createVisualShape(p.GEOM_SPHERE, radius=0.5,
+                                           rgbaColor=[1, 0, 0, 1])
+        ball_body = p.createMultiBody(baseMass=5,
+                                       baseCollisionShapeIndex=ball,
+                                       baseVisualShapeIndex=visual_ball,
+                                       basePosition=[-10, 0, 2])
+        # Give it velocity toward the stack
+        p.resetBaseVelocity(ball_body, linearVelocity=[20, 0, 0])
+
+p.disconnect()
+
+# Run simulation
+for i in range(5000):
+    # Check if window is still open
+    if not p.isConnected():
+        break
+        
+    p.stepSimulation()
+    time.sleep(1/60)
+
+    if i == 180:
+        print("Shooting ball at the stack!")
+        ball = p.createCollisionShape(p.GEOM_SPHERE, radius=0.5)
+        visual_ball = p.createVisualShape(p.GEOM_SPHERE, radius=0.5,
+                                           rgbaColor=[1, 0, 0, 1])
+        ball_body = p.createMultiBody(baseMass=5,
+                                       baseCollisionShapeIndex=ball,
+                                       baseVisualShapeIndex=visual_ball,
+                                       basePosition=[-10, 0, 2])
+        p.resetBaseVelocity(ball_body, linearVelocity=[20, 0, 0])
+
+if p.isConnected():
+    p.disconnect()
